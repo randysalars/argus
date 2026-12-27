@@ -1,0 +1,26 @@
+{
+  "title": "Argus-Flugschreiber",
+  "openApp": "Argus öffnen",
+  "askAgent": "Agent",
+  "activeAlert": "Anhaltende Anomalie",
+  "inspectAlert": "Prüfen",
+  "tooltipLive": "Argus (%1) · CPU %2% · RAM %3%",
+  "tooltipSpike": "Letzte Spitze: %1% (%2)",
+  "tooltipAlert": "Warnung: %1",
+  "tooltipIdle": "Argus · Klicken für Live-Telemetrie & Verlauf",
+  "cpu": "CPU",
+  "memory": "Speicher",
+  "gpu": "GPU",
+  "temp": "Temp.",
+  "timeline1h": "1h CPU-Verlauf",
+  "timelineSession": "Live-CPU-Kurve",
+  "incidents": "Lastspitzen",
+  "noIncidents": "Keine größeren Spitzen erkannt",
+  "topProcesses": "Aktivste Prozesse",
+  "loading": "Frage %1 ab…",
+  "unreachable": "%1 nicht erreichbar",
+  "snapshots": {
+    "one": "%1 Messpunkt",
+    "other": "%1 Messpunkte"
+  }
+}

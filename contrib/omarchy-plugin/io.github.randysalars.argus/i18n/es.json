@@ -1,0 +1,26 @@
+{
+  "title": "Registrador Argus",
+  "openApp": "Abrir Argus",
+  "askAgent": "Agente",
+  "activeAlert": "Anomalía sostenida",
+  "inspectAlert": "Inspeccionar",
+  "tooltipLive": "Argus (%1) · CPU %2% · Mem %3%",
+  "tooltipSpike": "Pico reciente: %1% (%2)",
+  "tooltipAlert": "Alerta: %1",
+  "tooltipIdle": "Argus · Clic para telemetría en vivo e historial",
+  "cpu": "CPU",
+  "memory": "Memoria",
+  "gpu": "GPU",
+  "temp": "Térmico",
+  "timeline1h": "Línea de tiempo CPU (1h)",
+  "timelineSession": "Curva de CPU en vivo",
+  "incidents": "Picos de carga",
+  "noIncidents": "Sin picos importantes detectados",
+  "topProcesses": "Procesos más activos",
+  "loading": "Consultando %1…",
+  "unreachable": "No se pudo conectar con %1",
+  "snapshots": {
+    "one": "%1 muestra",
+    "other": "%1 muestras"
+  }
+}

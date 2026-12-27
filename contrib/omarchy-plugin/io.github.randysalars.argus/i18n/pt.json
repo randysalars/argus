@@ -1,0 +1,27 @@
+{
+  "title": "Gravador Argus",
+  "openApp": "Abrir Argus",
+  "askAgent": "Agente",
+  "activeAlert": "Anomalia contínua",
+  "inspectAlert": "Inspecionar",
+  "tooltipLive": "Argus (%1) · CPU %2% · Mem %3%",
+  "tooltipSpike": "Pico recente: %1% (%2)",
+  "tooltipAlert": "Alerta: %1",
+  "tooltipIdle": "Argus · Clique para telemetria ao vivo e histórico",
+  "cpu": "CPU",
+  "memory": "Memória",
+  "gpu": "GPU",
+  "temp": "Térmico",
+  "timeline1h": "Linha do tempo CPU (1h)",
+  "timelineSession": "Curva de CPU ao vivo",
+  "incidents": "Picos de carga",
+  "noIncidents": "Nenhum pico importante detectado",
+  "topProcesses": "Processos mais ativos",
+  "loading": "Consultando %1…",
+  "unreachable": "Não foi possível alcançar %1",
+  "snapshots": {
+    "one": "%1 amostra",
+    "many": "%1 de amostras",
+    "other": "%1 amostras"
+  }
+}

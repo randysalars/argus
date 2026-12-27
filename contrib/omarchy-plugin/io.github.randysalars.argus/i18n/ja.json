@@ -1,0 +1,25 @@
+{
+  "title": "Argus フライトレコーダー",
+  "openApp": "Argus を開く",
+  "askAgent": "Agent",
+  "activeAlert": "継続的な異常負荷",
+  "inspectAlert": "調査",
+  "tooltipLive": "Argus (%1) · CPU %2% · メモリ %3%",
+  "tooltipSpike": "直近のピーク: %1% (%2)",
+  "tooltipAlert": "アラート: %1",
+  "tooltipIdle": "Argus · クリックでライブ統計と履歴を表示",
+  "cpu": "CPU",
+  "memory": "メモリ",
+  "gpu": "GPU",
+  "temp": "温度",
+  "timeline1h": "1時間 CPU タイムライン",
+  "timelineSession": "ライブ CPU スパークライン",
+  "incidents": "ピーク負荷履歴",
+  "noIncidents": "大きなスパイクはありません",
+  "topProcesses": "上位プロセス",
+  "loading": "%1 を取得中…",
+  "unreachable": "%1 に接続できません",
+  "snapshots": {
+    "other": "%1 件の記録"
+  }
+}

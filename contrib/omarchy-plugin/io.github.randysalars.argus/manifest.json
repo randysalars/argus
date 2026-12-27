@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.randysalars.argus",
+  "name": "Argus",
+  "version": "1.0.0",
+  "author": "randysalars",
+  "license": "MIT",
+  "description": "Zero-polling system monitor and 30-day spike time-travel bar widget with anomaly alerts, CPU sparkline, and AI agent incident handoff",
+  "aliases": [
+    "flight-recorder",
+    "system-monitor",
+    "time-travel",
+    "cpu",
+    "memory",
+    "gpu",
+    "thermal",
+    "btop"
+  ],
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Argus",
+    "description": "Live CPU, memory, GPU, and thermal telemetry with spike history and AI agent handoff",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "centerEnd"
+  }
+}

@@ -178,5 +178,5 @@ Writes `~/.agents/skills/argus/SKILL.md` so AI coding agents can query Argus aut
 | `~/.config/argus/hosts.json` | JSON array of remote Tailscale / SSH peer hostnames |
 | `~/.config/systemd/user/argus-recorder.service` | User systemd unit for 24/7 background recording |
 | `~/.cache/argus/cm-%C` | OpenSSH `ControlMaster` socket directory (`0700` permissions) |
-| `~/.config/omarchy/plugins/randysalars.argus/` | Optional Omarchy Quickshell top-bar widget |
+| `~/.config/omarchy/plugins/io.github.randysalars.argus/` | Optional Omarchy Quickshell top-bar widget |
 | `~/.agents/skills/argus/SKILL.md` | Optional AI coding agent skill |

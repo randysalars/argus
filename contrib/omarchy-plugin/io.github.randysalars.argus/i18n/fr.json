@@ -1,0 +1,27 @@
+{
+  "title": "Enregistreur Argus",
+  "openApp": "Ouvrir Argus",
+  "askAgent": "Agent",
+  "activeAlert": "Anomalie prolongée",
+  "inspectAlert": "Inspecter",
+  "tooltipLive": "Argus (%1) · CPU %2% · Mém %3%",
+  "tooltipSpike": "Pic récent : %1% (%2)",
+  "tooltipAlert": "Alerte : %1",
+  "tooltipIdle": "Argus · Cliquer pour la télémétrie en direct",
+  "cpu": "CPU",
+  "memory": "Mémoire",
+  "gpu": "GPU",
+  "temp": "Thermique",
+  "timeline1h": "Historique CPU (1h)",
+  "timelineSession": "Courbe CPU en direct",
+  "incidents": "Pics de charge",
+  "noIncidents": "Aucun pic majeur détecté",
+  "topProcesses": "Processus les plus actifs",
+  "loading": "Requête vers %1…",
+  "unreachable": "Impossible de joindre %1",
+  "snapshots": {
+    "one": "%1 capture",
+    "many": "%1 de captures",
+    "other": "%1 captures"
+  }
+}
