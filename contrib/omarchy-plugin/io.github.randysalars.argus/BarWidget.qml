@@ -27,6 +27,11 @@ BarWidget {
     const raw = Number(s && s.alertThreshold !== undefined && s.alertThreshold !== null ? s.alertThreshold : 85)
     return Number.isFinite(raw) ? Math.max(30, Math.min(99, Math.round(raw))) : 85
   }
+  readonly property bool monochromeSetting: {
+    const s = root.settings
+    const v = s && s.monochrome !== undefined && s.monochrome !== null ? s.monochrome : false
+    return v === true || v === "true"
+  }
 
   // Live & pulse metrics (zero background timers while closed; watches pulse.json via inotify when companion recorder runs).
   property real cpuLoad: -1
@@ -89,9 +94,52 @@ BarWidget {
 
   readonly property string homeDir: Quickshell.env("HOME")
   readonly property color fgColor: Commons.Color.popups.text
+  readonly property color popupBgColor: Commons.Color.popups.background
+  readonly property bool isLightPopup: (popupBgColor.r * 0.299 + popupBgColor.g * 0.587 + popupBgColor.b * 0.114) > 0.55
   readonly property color dimColor: Qt.alpha(fgColor, 0.72)
   readonly property color faintColor: Qt.alpha(fgColor, 0.14)
   readonly property color cardFill: Qt.alpha(fgColor, 0.06)
+
+  // Semantic telemetry palette (remains vivid even on monochrome themes like matte-black; adapts to light/dark surfaces).
+  readonly property color colAmber: root.monochromeSetting ? Commons.Color.accent : (root.isLightPopup ? "#ca8a04" : "#f5c211")
+  readonly property color colEmerald: root.monochromeSetting ? Commons.Color.accent : (root.isLightPopup ? "#059669" : "#34d399")
+  readonly property color colCyan: root.monochromeSetting ? Commons.Color.accent : (root.isLightPopup ? "#0284c7" : "#38bdf8")
+  readonly property color colViolet: root.monochromeSetting ? Commons.Color.accent : (root.isLightPopup ? "#7c3aed" : "#a78bfa")
+  readonly property color colOrange: root.monochromeSetting ? Commons.Color.warning : (root.isLightPopup ? "#d97706" : "#fb923c")
+  readonly property color colCrimson: root.monochromeSetting ? Commons.Color.urgent : (root.isLightPopup ? "#e11d48" : "#fb7185")
+  readonly property color colOnAmber: root.monochromeSetting ? Commons.Color.background : "#101218"
+
+  function cpuSeverityColor(pct) {
+    const v = Number(pct)
+    if (!Number.isFinite(v) || v < 0)
+      return root.colAmber
+    if (v >= root.alertThresholdSetting)
+      return root.colCrimson
+    if (v >= 55)
+      return root.colAmber
+    return root.colEmerald
+  }
+
+  function tempSeverityColor(degC) {
+    const t = Number(degC)
+    if (!Number.isFinite(t) || t <= 0)
+      return root.colEmerald
+    if (t >= 82)
+      return root.colCrimson
+    if (t >= 68)
+      return root.colOrange
+    return root.colEmerald
+  }
+
+  readonly property color barAccentColor: {
+    if (root.hasUnreadAlert || root.cpuLoad >= root.alertThresholdSetting)
+      return root.colCrimson
+    if (root.cpuLoad >= 55)
+      return root.colAmber
+    if (root.cpuLoad >= 0)
+      return root.colEmerald
+    return root.colAmber
+  }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -618,18 +666,10 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     active: root.cpuLoad >= root.alertThresholdSetting || root.hasUnreadAlert
-    text: {
-      if (root.vertical)
-        return "\u{F0437}"
-      const dot = root.hasUnreadAlert ? " \u{2022}" : ""
-      if (root.showLoadSetting && root.cpuLoad >= 0) {
-        const loadTxt = root.fmtNum(root.cpuLoad, 0) + "%"
-        return root.compactSetting
-          ? ("\u{F0437} " + loadTxt + dot)
-          : ("\u{F0437} Argus " + loadTxt + dot)
-      }
-      return root.compactSetting ? ("\u{F0437}" + dot) : ("\u{F0437} Argus" + dot)
-    }
+    useActiveColor: root.monochromeSetting
+    labelVisible: false
+    fixedWidth: root.vertical ? root.barSize : (barPill.implicitWidth + button.scaledHorizontalMargin * 1.4)
+    text: "\u{F0437}"
     tooltipText: {
       if (root.cpuLoad < 0 && !root.hasUnreadAlert)
         return strings.t("tooltipIdle")
@@ -655,6 +695,86 @@ BarWidget {
         root.popupOpen = !root.popupOpen
       }
     }
+
+    Rectangle {
+      id: barPill
+      anchors.centerIn: parent
+      scale: button.pressScale
+      implicitWidth: root.vertical ? Style.space(22) : (barRow.implicitWidth + Style.space(12))
+      implicitHeight: Style.space(22)
+      width: implicitWidth
+      height: implicitHeight
+      radius: Math.min(Style.space(6), height / 2)
+      color: Qt.alpha(
+        root.barAccentColor,
+        (root.hasUnreadAlert || root.cpuLoad >= root.alertThresholdSetting)
+          ? 0.22
+          : (root.popupOpen || button.tooltipHovered ? 0.17 : 0.10)
+      )
+      border.width: 1
+      border.color: Qt.alpha(
+        root.barAccentColor,
+        (root.hasUnreadAlert || root.popupOpen || button.tooltipHovered) ? 0.65 : 0.34
+      )
+
+      Behavior on color {
+        ColorAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic }
+      }
+      Behavior on border.color {
+        ColorAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic }
+      }
+
+      Row {
+        id: barRow
+        anchors.centerIn: parent
+        spacing: Style.space(5)
+
+        Text {
+          textFormat: Text.PlainText
+          anchors.verticalCenter: parent.verticalCenter
+          text: "\u{F0437}"
+          color: root.barAccentColor
+          font.family: button.fontFamily
+          font.pixelSize: button.fontSize
+          renderType: Text.NativeRendering
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          visible: !root.vertical && !root.compactSetting
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Argus"
+          color: (root.hasUnreadAlert || root.cpuLoad >= root.alertThresholdSetting)
+            ? root.colCrimson
+            : button.foreground
+          font.family: button.fontFamily
+          font.pixelSize: button.fontSize
+          font.bold: root.popupOpen || root.hasUnreadAlert
+          renderType: Text.NativeRendering
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          visible: !root.vertical && root.showLoadSetting && root.cpuLoad >= 0
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.fmtNum(Math.max(0, root.cpuLoad), 0) + "%"
+          color: root.barAccentColor
+          font.family: button.fontFamily
+          font.pixelSize: button.fontSize
+          font.bold: true
+          renderType: Text.NativeRendering
+        }
+
+        Rectangle {
+          visible: !root.vertical && (root.hasUnreadAlert || (!root.showLoadSetting && root.cpuLoad >= 0))
+          anchors.verticalCenter: parent.verticalCenter
+          width: Style.space(6)
+          height: Style.space(6)
+          radius: width / 2
+          color: root.hasUnreadAlert ? root.colCrimson : root.barAccentColor
+        }
+      }
+    }
   }
 
   PopupCard {
@@ -671,17 +791,29 @@ BarWidget {
       width: parent.width
       spacing: Style.space(8)
 
-      // 1. Title + Open Desktop App / Ask Agent action.
+      // 1. Title + Live telemetry status dot + Open Desktop App / Ask Agent action.
       Item {
         width: parent.width
         height: Style.space(26)
 
-        PlainLabel {
+        Row {
           anchors.left: parent.left
           anchors.verticalCenter: parent.verticalCenter
-          text: strings.t("title")
-          font.pixelSize: Style.font.subtitle
-          font.bold: true
+          spacing: Style.space(6)
+
+          PlainLabel {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "\u{F0437}"
+            font.pixelSize: Style.font.subtitle
+            color: root.colAmber
+          }
+
+          PlainLabel {
+            anchors.verticalCenter: parent.verticalCenter
+            text: strings.t("title")
+            font.pixelSize: Style.font.subtitle
+            font.bold: true
+          }
         }
 
         Rectangle {
@@ -690,7 +822,7 @@ BarWidget {
           height: Style.space(24)
           width: openLbl.implicitWidth + Style.space(16)
           radius: Math.min(Style.space(4), Style.cornerRadius)
-          color: Commons.Color.accent
+          color: root.colAmber
 
           PlainLabel {
             id: openLbl
@@ -698,7 +830,7 @@ BarWidget {
             text: root.hasCompanionRecorder ? strings.t("openApp") : strings.t("askAgent")
             font.pixelSize: Style.font.bodySmall
             font.bold: true
-            color: Commons.Color.background
+            color: root.colOnAmber
           }
           MouseArea {
             anchors.fill: parent
@@ -717,26 +849,41 @@ BarWidget {
           model: root.hostList
           delegate: Rectangle {
             required property string modelData
+            readonly property bool isCurrentHost: root.selectedHost === modelData
             height: Style.space(24)
-            width: hostPillLbl.implicitWidth + Style.space(18)
+            width: hostPillRow.implicitWidth + Style.space(16)
             radius: Math.min(Style.space(4), Style.cornerRadius)
-            color: root.selectedHost === modelData
-              ? Qt.alpha(Commons.Color.accent, 0.22)
+            color: isCurrentHost
+              ? Qt.alpha(root.colAmber, 0.18)
               : root.cardFill
             border.width: 1
-            border.color: root.selectedHost === modelData ? Commons.Color.accent : root.faintColor
+            border.color: isCurrentHost ? root.colAmber : root.faintColor
 
             Behavior on color {
               ColorAnimation { duration: Style.duration(150); easing.type: Easing.OutCubic }
             }
 
-            PlainLabel {
-              id: hostPillLbl
+            Row {
+              id: hostPillRow
               anchors.centerIn: parent
-              text: root.safeText(modelData, 24)
-              font.pixelSize: Style.font.bodySmall
-              font.bold: root.selectedHost === modelData
-              color: root.selectedHost === modelData ? Commons.Color.accent : root.fgColor
+              spacing: Style.space(5)
+
+              Rectangle {
+                visible: isCurrentHost
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(6)
+                height: Style.space(6)
+                radius: width / 2
+                color: root.colEmerald
+              }
+
+              PlainLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.safeText(modelData, 24)
+                font.pixelSize: Style.font.bodySmall
+                font.bold: isCurrentHost
+                color: isCurrentHost ? root.colAmber : root.fgColor
+              }
             }
             MouseArea {
               anchors.fill: parent
@@ -751,7 +898,7 @@ BarWidget {
           visible: root.popupSamples > 0
           text: strings.tn("snapshots", root.popupSamples).arg(root.fmtNum(root.popupSamples, 0))
           font.pixelSize: Style.font.bodySmall
-          color: root.dimColor
+          color: root.colCyan
         }
       }
 
@@ -761,9 +908,9 @@ BarWidget {
         height: alertCol.implicitHeight + Style.space(14)
         visible: root.alertActive && root.alertSummary !== ""
         radius: Math.min(Style.space(4), Style.cornerRadius)
-        color: Qt.alpha(Commons.Color.urgent, 0.14)
+        color: Qt.alpha(root.colCrimson, 0.15)
         border.width: 1
-        border.color: Qt.alpha(Commons.Color.urgent, 0.55)
+        border.color: Qt.alpha(root.colCrimson, 0.65)
 
         Column {
           id: alertCol
@@ -783,7 +930,7 @@ BarWidget {
               text: strings.t("activeAlert") + " · " + root.fmtClock(root.alertTs)
               font.pixelSize: Style.font.caption
               font.bold: true
-              color: Commons.Color.urgent
+              color: root.colCrimson
             }
 
             Row {
@@ -796,9 +943,9 @@ BarWidget {
                 height: Style.space(18)
                 width: inspAlertLbl.implicitWidth + Style.space(10)
                 radius: Math.min(Style.space(3), Style.cornerRadius)
-                color: Qt.alpha(Commons.Color.urgent, 0.22)
+                color: Qt.alpha(root.colCrimson, 0.24)
                 border.width: 1
-                border.color: Commons.Color.urgent
+                border.color: root.colCrimson
 
                 PlainLabel {
                   id: inspAlertLbl
@@ -806,6 +953,7 @@ BarWidget {
                   text: strings.t("inspectAlert")
                   font.pixelSize: Style.font.caption
                   font.bold: true
+                  color: root.colCrimson
                 }
                 MouseArea {
                   anchors.fill: parent
@@ -818,7 +966,7 @@ BarWidget {
                 height: Style.space(18)
                 width: agtAlertLbl.implicitWidth + Style.space(10)
                 radius: Math.min(Style.space(3), Style.cornerRadius)
-                color: Commons.Color.accent
+                color: root.colAmber
 
                 PlainLabel {
                   id: agtAlertLbl
@@ -826,7 +974,7 @@ BarWidget {
                   text: strings.t("askAgent")
                   font.pixelSize: Style.font.caption
                   font.bold: true
-                  color: Commons.Color.background
+                  color: root.colOnAmber
                 }
                 MouseArea {
                   anchors.fill: parent
@@ -859,12 +1007,12 @@ BarWidget {
         width: parent.width
         visible: root.bridgeError !== ""
         wrapMode: Text.Wrap
-        color: Commons.Color.urgent
+        color: root.colCrimson
         font.pixelSize: Style.font.bodySmall
         text: root.bridgeError
       }
 
-      // 3. Four-metric summary row.
+      // 3. Four color-coded metric summary cards with live bottom fill gauges.
       Row {
         width: parent.width
         spacing: Style.space(6)
@@ -873,39 +1021,50 @@ BarWidget {
           model: [
             {
               k: strings.t("cpu"),
-              v: root.popupLive.cpu !== undefined ? root.fmtNum(root.popupLive.cpu, 1) + "%" : "—"
+              v: root.popupLive.cpu !== undefined ? root.fmtNum(root.popupLive.cpu, 1) + "%" : "—",
+              pct: root.popupLive.cpu !== undefined ? Math.max(0, Math.min(100, Number(root.popupLive.cpu))) : 0,
+              accent: root.popupLive.cpu !== undefined ? root.cpuSeverityColor(root.popupLive.cpu) : root.colAmber
             },
             {
               k: strings.t("memory"),
-              v: root.popupLive.mem !== undefined ? root.fmtNum(root.popupLive.mem, 0) + "%" : "—"
+              v: root.popupLive.mem !== undefined ? root.fmtNum(root.popupLive.mem, 0) + "%" : "—",
+              pct: root.popupLive.mem !== undefined ? Math.max(0, Math.min(100, Number(root.popupLive.mem))) : 0,
+              accent: (root.popupLive.mem !== undefined && root.popupLive.mem >= 90) ? root.colCrimson : root.colCyan
             },
             {
               k: strings.t("gpu"),
-              v: (root.popupLive.gpu !== undefined && root.popupLive.gpu >= 0) ? root.fmtNum(root.popupLive.gpu, 0) + "%" : "—"
+              v: (root.popupLive.gpu !== undefined && root.popupLive.gpu >= 0) ? root.fmtNum(root.popupLive.gpu, 0) + "%" : "—",
+              pct: (root.popupLive.gpu !== undefined && root.popupLive.gpu >= 0) ? Math.max(0, Math.min(100, Number(root.popupLive.gpu))) : 0,
+              accent: root.colViolet
             },
             {
               k: strings.t("temp"),
-              v: (root.popupLive.temp !== undefined && root.popupLive.temp > 0) ? root.fmtNum(root.popupLive.temp, 0) + "°C" : "—"
+              v: (root.popupLive.temp !== undefined && root.popupLive.temp > 0) ? root.fmtNum(root.popupLive.temp, 0) + "°C" : "—",
+              pct: (root.popupLive.temp !== undefined && root.popupLive.temp > 0) ? Math.max(0, Math.min(100, Number(root.popupLive.temp))) : 0,
+              accent: root.tempSeverityColor(root.popupLive.temp)
             }
           ]
           delegate: Rectangle {
             required property var modelData
             width: (cardCol.width - Style.space(18)) / 4
-            height: Style.space(44)
+            height: Style.space(48)
             radius: Math.min(Style.space(4), Style.cornerRadius)
-            color: root.cardFill
+            color: Qt.alpha(modelData.accent, 0.10)
             border.width: 1
-            border.color: root.faintColor
+            border.color: Qt.alpha(modelData.accent, 0.36)
+            clip: true
 
             Column {
               anchors.centerIn: parent
+              anchors.verticalCenterOffset: -Style.space(2)
               spacing: Style.space(2)
 
               PlainLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: modelData.k
                 font.pixelSize: Style.font.bodySmall
-                color: root.dimColor
+                font.bold: true
+                color: modelData.accent
               }
               PlainLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -914,28 +1073,96 @@ BarWidget {
                 font.bold: true
               }
             }
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.right: parent.right
+              anchors.bottom: parent.bottom
+              height: Style.space(3)
+              color: Qt.alpha(modelData.accent, 0.18)
+
+              Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: Math.round(parent.width * (modelData.pct / 100.0))
+                color: modelData.accent
+
+                Behavior on width {
+                  NumberAnimation { duration: Style.duration(180); easing.type: Easing.OutCubic }
+                }
+              }
+            }
           }
         }
       }
 
-      // 4. Mini CPU sparkline canvas.
+      // 4. Multi-stop gradient CPU sparkline canvas.
       Column {
         width: parent.width
         spacing: Style.space(4)
 
-        PlainLabel {
-          text: root.hasCompanionRecorder ? strings.t("timeline1h") : strings.t("timelineSession")
-          font.pixelSize: Style.font.bodySmall
-          color: root.dimColor
+        Item {
+          width: parent.width
+          height: Style.space(16)
+
+          PlainLabel {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.hasCompanionRecorder ? strings.t("timeline1h") : strings.t("timelineSession")
+            font.pixelSize: Style.font.bodySmall
+            color: root.dimColor
+          }
+
+          Row {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.space(8)
+            visible: root.popupTimeline.length >= 2
+
+            Row {
+              spacing: Style.space(4)
+              Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(6)
+                height: Style.space(6)
+                radius: width / 2
+                color: root.colAmber
+              }
+              PlainLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "avg"
+                font.pixelSize: Style.font.caption
+                color: root.dimColor
+              }
+            }
+
+            Row {
+              spacing: Style.space(4)
+              Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Style.space(6)
+                height: Style.space(6)
+                radius: width / 2
+                color: root.colCrimson
+              }
+              PlainLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "peak"
+                font.pixelSize: Style.font.caption
+                color: root.dimColor
+              }
+            }
+          }
         }
 
         Rectangle {
           width: parent.width
-          height: Style.space(54)
+          height: Style.space(58)
           radius: Math.min(Style.space(4), Style.cornerRadius)
-          color: root.cardFill
+          color: Qt.alpha(root.colCyan, 0.05)
           border.width: 1
-          border.color: root.faintColor
+          border.color: Qt.alpha(root.colAmber, 0.28)
 
           Canvas {
             id: sparkCanvas
@@ -953,9 +1180,28 @@ BarWidget {
               const minTs = pts[0].ts
               const maxTs = Math.max(minTs + 1, pts[pts.length - 1].ts)
               function px(ts) { return ((ts - minTs) / (maxTs - minTs)) * w }
-              function py(v) { return h - (Math.max(0, Math.min(100, v)) / 100.0) * (h - 4) - 2 }
+              function py(v) { return h - (Math.max(0, Math.min(100, v)) / 100.0) * (h - 6) - 3 }
 
-              ctx.fillStyle = Qt.alpha(Commons.Color.accent, 0.2)
+              // Subtle 50% and alert-threshold horizontal reference lines.
+              ctx.lineWidth = 1
+              ctx.strokeStyle = Qt.alpha(root.fgColor, 0.10)
+              ctx.beginPath()
+              ctx.moveTo(0, py(50))
+              ctx.lineTo(w, py(50))
+              ctx.stroke()
+
+              ctx.strokeStyle = Qt.alpha(root.colCrimson, 0.24)
+              ctx.beginPath()
+              ctx.moveTo(0, py(root.alertThresholdSetting))
+              ctx.lineTo(w, py(root.alertThresholdSetting))
+              ctx.stroke()
+
+              // Multi-stop vertical gradient fill under peak envelope.
+              const grad = ctx.createLinearGradient(0, 0, 0, h)
+              grad.addColorStop(0.0, Qt.alpha(root.colCrimson, 0.36))
+              grad.addColorStop(0.45, Qt.alpha(root.colAmber, 0.26))
+              grad.addColorStop(1.0, Qt.alpha(root.colEmerald, 0.05))
+              ctx.fillStyle = grad
               ctx.beginPath()
               ctx.moveTo(px(pts[0].ts), h)
               for (let i = 0; i < pts.length; ++i)
@@ -964,13 +1210,37 @@ BarWidget {
               ctx.closePath()
               ctx.fill()
 
-              ctx.strokeStyle = Commons.Color.accent
-              ctx.lineWidth = 1.6
+              // Coral peak envelope stroke.
+              ctx.strokeStyle = Qt.alpha(root.colCrimson, 0.55)
+              ctx.lineWidth = 1.1
+              ctx.beginPath()
+              ctx.moveTo(px(pts[0].ts), py(pts[0].peak))
+              for (let p = 1; p < pts.length; ++p)
+                ctx.lineTo(px(pts[p].ts), py(pts[p].peak))
+              ctx.stroke()
+
+              // Crisp amber average curve.
+              ctx.strokeStyle = root.colAmber
+              ctx.lineWidth = 1.8
               ctx.beginPath()
               ctx.moveTo(px(pts[0].ts), py(pts[0].avg))
               for (let j = 1; j < pts.length; ++j)
                 ctx.lineTo(px(pts[j].ts), py(pts[j].avg))
               ctx.stroke()
+
+              // Live glowing endpoint dot colored by current severity.
+              const lastPt = pts[pts.length - 1]
+              const endX = Math.min(w - 3, Math.max(3, px(lastPt.ts)))
+              const endY = py(lastPt.avg)
+              const dotCol = root.cpuSeverityColor(lastPt.avg)
+              ctx.fillStyle = Qt.alpha(dotCol, 0.32)
+              ctx.beginPath()
+              ctx.arc(endX, endY, 4.5, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.fillStyle = dotCol
+              ctx.beginPath()
+              ctx.arc(endX, endY, 2.4, 0, Math.PI * 2)
+              ctx.fill()
             }
           }
         }
@@ -991,12 +1261,13 @@ BarWidget {
           model: root.popupSpikes
           delegate: Rectangle {
             required property var modelData
+            readonly property color spikeColor: modelData.peak >= root.alertThresholdSetting ? root.colCrimson : root.colOrange
             width: cardCol.width
             height: Style.space(26)
             radius: Math.min(Style.space(4), Style.cornerRadius)
-            color: Qt.alpha(Commons.Color.warning, 0.14)
+            color: Qt.alpha(spikeColor, 0.14)
             border.width: 1
-            border.color: Qt.alpha(Commons.Color.warning, 0.45)
+            border.color: Qt.alpha(spikeColor, 0.48)
 
             MouseArea {
               anchors.fill: parent
@@ -1018,7 +1289,7 @@ BarWidget {
                 text: root.fmtNum(modelData.peak, 1) + "%"
                 font.pixelSize: Style.font.bodySmall
                 font.bold: true
-                color: Commons.Color.warning
+                color: spikeColor
               }
               PlainLabel {
                 anchors.verticalCenter: parent.verticalCenter
@@ -1043,7 +1314,7 @@ BarWidget {
               height: Style.space(18)
               width: askAiLbl.implicitWidth + Style.space(12)
               radius: Math.min(Style.space(3), Style.cornerRadius)
-              color: Commons.Color.accent
+              color: root.colAmber
 
               PlainLabel {
                 id: askAiLbl
@@ -1051,7 +1322,7 @@ BarWidget {
                 text: strings.t("askAgent")
                 font.pixelSize: Style.font.caption
                 font.bold: true
-                color: Commons.Color.background
+                color: root.colOnAmber
               }
               MouseArea {
                 anchors.fill: parent
@@ -1066,14 +1337,14 @@ BarWidget {
           visible: root.popupSpikes.length === 0 && !root.bridgeLoading
           text: strings.t("noIncidents")
           font.pixelSize: Style.font.bodySmall
-          color: root.dimColor
+          color: root.colEmerald
         }
       }
 
-      // 6. Top live processes on selected host.
+      // 6. Top live processes on selected host with subtle CPU heat bars.
       Column {
         width: parent.width
-        spacing: Style.space(3)
+        spacing: Style.space(4)
         visible: root.popupProcesses.length > 0
 
         PlainLabel {
@@ -1084,15 +1355,36 @@ BarWidget {
 
         Repeater {
           model: root.popupProcesses
-          delegate: Item {
+          delegate: Rectangle {
             required property var modelData
+            readonly property color procAccent: root.cpuSeverityColor(modelData.cpu)
             width: cardCol.width
-            height: Style.space(20)
+            height: Style.space(22)
+            radius: Math.min(Style.space(3), Style.cornerRadius)
+            color: Qt.alpha(root.fgColor, 0.04)
+            clip: true
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.top: parent.top
+              anchors.bottom: parent.bottom
+              width: Math.max(Style.space(3), Math.round(parent.width * Math.min(1.0, modelData.cpu / 100.0)))
+              color: Qt.alpha(procAccent, 0.16)
+            }
+
+            Rectangle {
+              anchors.left: parent.left
+              anchors.top: parent.top
+              anchors.bottom: parent.bottom
+              width: Style.space(2)
+              color: procAccent
+            }
 
             PlainLabel {
               anchors.left: parent.left
+              anchors.leftMargin: Style.space(8)
               anchors.verticalCenter: parent.verticalCenter
-              width: cardCol.width * 0.52
+              width: cardCol.width * 0.50
               elide: Text.ElideRight
               text: modelData.name
               font.pixelSize: Style.font.bodySmall
@@ -1104,16 +1396,18 @@ BarWidget {
               text: root.fmtNum(modelData.cpu, 1) + "%"
               font.pixelSize: Style.font.bodySmall
               font.bold: true
+              color: procAccent
             }
             PlainLabel {
               id: memCol
               anchors.right: parent.right
+              anchors.rightMargin: Style.space(6)
               anchors.verticalCenter: parent.verticalCenter
               width: Style.space(62)
               horizontalAlignment: Commons.I18n.rightToLeft ? Text.AlignLeft : Text.AlignRight
               text: root.fmtMem(modelData.rss)
               font.pixelSize: Style.font.bodySmall
-              color: root.dimColor
+              color: root.colCyan
             }
           }
         }
