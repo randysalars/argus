@@ -2,8 +2,9 @@
 
 **Live system monitor and 30-day time-travel flight recorder for Omarchy & Arch Linux.**
 
-[![CI](https://github.com/randysalars/argus/actions/workflows/test.yml/badge.svg)](https://github.com/randysalars/argus/actions/workflows/test.yml)
 [![Website](https://img.shields.io/badge/docs-GitHub%20Pages-FFD60A?logo=github)](https://randysalars.github.io/argus/)
+[![Platform](https://img.shields.io/badge/platform-Omarchy%20%C2%B7%20Arch%20Linux-7DCFFF)](https://omarchy.org/)
+[![Stack](https://img.shields.io/badge/stack-C%2B%2B17%20%C2%B7%20Qt%206%20Quick%20%C2%B7%20SQLite3-9ECE6A)](docs/architecture.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![Argus — Live Grouped Apps, PSS Memory, Leak Badges, Dual-Metric Overlay & 6 Sparkline Cards](docs/screenshot.png)
