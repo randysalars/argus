@@ -98,11 +98,7 @@ This creates and enables `~/.config/systemd/user/argus-recorder.service` (`Nice=
 ### 4. Optional: Install the Omarchy Top-Bar Widget
 
 ```bash
-mkdir -p ~/.config/omarchy/plugins
-cp -r contrib/omarchy-plugin/randysalars.argus ~/.config/omarchy/plugins/
-omarchy plugin validate ~/.config/omarchy/plugins/randysalars.argus
-omarchy bar put randysalars.argus --section centerEnd
-omarchy restart shell
+omarchy plugin add https://github.com/randysalars/omarchy-argus.git --enable
 ```
 
 Left-click **`󰐷 Argus`** in the top bar to open the live popup card (with host switching, 1h sparkline, anomaly banner, and one-click **Time-Travel** + **Agent** buttons); right-click to open the full desktop app.
@@ -133,11 +129,10 @@ cmake --install build --prefix ~/.local
 systemctl --user restart argus-recorder.service
 ```
 
-If you use the Omarchy top-bar widget, sync any updated QML files and reload the shell:
+If you use the Omarchy top-bar widget, update it anytime with:
 
 ```bash
-cp -r contrib/omarchy-plugin/randysalars.argus ~/.config/omarchy/plugins/
-omarchy restart shell
+omarchy plugin update io.github.randysalars.argus
 ```
 
 ---
@@ -157,9 +152,7 @@ Follow these steps to cleanly remove Argus without leaving stray services, bar w
 ### 2. Remove the Omarchy Top-Bar Plugin (if installed)
 
 ```bash
-omarchy bar remove randysalars.argus
-rm -rf ~/.config/omarchy/plugins/randysalars.argus
-omarchy restart shell
+omarchy plugin remove io.github.randysalars.argus
 ```
 
 ### 3. Remove the Desktop App Binary, Launcher Entry & Icon

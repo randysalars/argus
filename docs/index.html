@@ -404,10 +404,7 @@ cmake --install build --prefix ~/.local
 
       <div class="code-card">
         <div class="code-head"><span>2. Optional: Install the Omarchy Shell Top-Bar Widget</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
-        <pre>mkdir -p ~/.config/omarchy/plugins
-cp -r contrib/omarchy-plugin/randysalars.argus ~/.config/omarchy/plugins/
-omarchy bar put randysalars.argus --section centerEnd
-omarchy restart shell</pre>
+        <pre>omarchy plugin add https://github.com/randysalars/omarchy-argus.git --enable</pre>
       </div>
     </section>
 
@@ -418,9 +415,7 @@ omarchy restart shell</pre>
       <div class="code-card">
         <div class="code-head"><span>Stop background daemon, remove bar widget &amp; uninstall binary/launcher files</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
         <pre>~/.local/bin/argus service uninstall
-omarchy bar remove randysalars.argus 2&gt;/dev/null || true
-rm -rf ~/.config/omarchy/plugins/randysalars.argus
-omarchy restart shell 2&gt;/dev/null || true
+omarchy plugin remove io.github.randysalars.argus --yes 2&gt;/dev/null || true
 
 rm -f ~/.local/bin/argus \
       ~/.local/share/applications/argus.desktop \
