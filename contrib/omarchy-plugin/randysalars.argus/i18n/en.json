@@ -1,0 +1,25 @@
+{
+  "title": "Argus Flight Recorder",
+  "openApp": "Open Argus",
+  "askAgent": "Agent",
+  "activeAlert": "Sustained Anomaly",
+  "inspectAlert": "Inspect",
+  "tooltipLive": "Argus (%1) · CPU %2% · Mem %3%",
+  "tooltipSpike": "Recent peak: %1% (%2)",
+  "tooltipAlert": "Alert: %1",
+  "tooltipIdle": "Argus Flight Recorder · Click for history",
+  "cpu": "CPU",
+  "memory": "Memory",
+  "gpu": "GPU",
+  "temp": "Thermal",
+  "timeline1h": "1h CPU Timeline",
+  "incidents": "Peak incidents (click to time-travel)",
+  "noIncidents": "No major spikes in the last hour",
+  "topProcesses": "Top live processes",
+  "loading": "Querying %1…",
+  "unreachable": "Could not reach %1",
+  "snapshots": {
+    "one": "%1 snapshot",
+    "other": "%1 snapshots"
+  }
+}

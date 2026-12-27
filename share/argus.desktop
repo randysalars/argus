@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Argus
+Name[da]=Argus
+Name[ar]=أرغوس
+Comment=System monitor and 30-day time-travel flight recorder
+Comment[da]=Systemovervågning og 30-dages tidsrejse-flyoptager
+Comment[ar]=مراقب النظام ومسجل النشاط لمدة ٣٠ يومًا
+Exec=argus
+Icon=argus
+Terminal=false
+Categories=System;Monitor;Utility;
+StartupWMClass=argus

@@ -1,0 +1,25 @@
+{
+  "title": "Argus-flyoptager",
+  "openApp": "Åbn Argus",
+  "askAgent": "Agent",
+  "activeAlert": "Vedvarende afvigelse",
+  "inspectAlert": "Undersøg",
+  "tooltipLive": "Argus (%1) · CPU %2% · Huk. %3%",
+  "tooltipSpike": "Seneste spids: %1% (%2)",
+  "tooltipAlert": "Alarm: %1",
+  "tooltipIdle": "Argus-flyoptager · Klik for historik",
+  "cpu": "CPU",
+  "memory": "Hukommelse",
+  "gpu": "GPU",
+  "temp": "Temperatur",
+  "timeline1h": "1t CPU-tidslinje",
+  "incidents": "Spidsbelastninger (klik for tidsrejse)",
+  "noIncidents": "Ingen større spidser den seneste time",
+  "topProcesses": "Mest aktive processer",
+  "loading": "Henter fra %1…",
+  "unreachable": "Kunne ikke nå %1",
+  "snapshots": {
+    "one": "%1 måling",
+    "other": "%1 målinger"
+  }
+}

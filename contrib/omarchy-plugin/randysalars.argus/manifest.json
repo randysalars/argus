@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "randysalars.argus",
+  "name": "Argus",
+  "version": "1.0.0",
+  "author": "randysalars",
+  "description": "30-day system flight recorder, proactive anomaly alerts, and multi-host time-travel monitor",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Argus",
+    "description": "Live telemetry, sustained anomaly alerts, and 30-day spike time-travel",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
